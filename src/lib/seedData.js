@@ -6,31 +6,45 @@ const daysLater = (n) => new Date(now + n * 86400000).toISOString()
 
 export const TEST_ACCOUNTS_INFO = [
   { username: 'admin', password: 'admin123', role: '管理員', note: '可管理所有班級與帳號' },
-  { username: 'teacher', password: 'teacher123', role: '教師', note: '可管理所有班級' },
+  { username: 'teacher', password: 'teacher123', role: '教師', note: '僅國二5' },
+  { username: 'teacher2', password: 'teacher123', role: '教師', note: '僅國二2' },
   { username: 'chinese_ta', password: 'ta123', role: '國文小老師', note: '國二5・僅國文科' },
   { username: 'math_ta', password: 'ta123', role: '數學小老師', note: '國二5・僅數學科' },
-  { username: 's01', password: 'student123', role: '學生', note: '國二5・座號01 王小明' },
-  { username: 's02', password: 'student123', role: '學生', note: '國二5・座號02 陳雅婷' },
+  { username: '08501', password: '08501', role: '學生', note: '國二5・座號01 王小明（帳密＝學號）' },
+  { username: '08502', password: '08502', role: '學生', note: '國二5・座號02 陳雅婷（帳密＝學號）' },
 ]
 
-function makeStudents(classId, names) {
-  return names.map((name, i) => ({
-    id: `${classId}_stu_${String(i + 1).padStart(2, '0')}`,
-    classId,
-    seatNo: String(i + 1).padStart(2, '0'),
-    name,
-  }))
+function makeStudents(classId, names, studentNoPrefix) {
+  return names.map((name, i) => {
+    const seatNo = String(i + 1).padStart(2, '0')
+    const studentNo = `${studentNoPrefix}${seatNo}`
+    return {
+      id: `${classId}_stu_${studentNo}`,
+      classId,
+      seatNo,
+      studentNo,
+      name,
+    }
+  })
 }
 
-const class2Students = makeStudents('class_g82', [
-  '林子傑', '黃思涵', '張宇軒', '劉佳穎', '吳承恩',
-  '鄭欣怡', '許志豪', '蔡宜芳', '楊哲瑋', '周佩蓉',
-])
+const class2Students = makeStudents(
+  'class_g82',
+  [
+    '林子傑', '黃思涵', '張宇軒', '劉佳穎', '吳承恩',
+    '鄭欣怡', '許志豪', '蔡宜芳', '楊哲瑋', '周佩蓉',
+  ],
+  '082',
+)
 
-const class5Students = makeStudents('class_g85', [
-  '王小明', '陳雅婷', '李俊宏', '林美玲', '張家豪',
-  '黃詩涵', '吳宗憲', '劉筱雯', '許建志', '鄭雅琪',
-])
+const class5Students = makeStudents(
+  'class_g85',
+  [
+    '王小明', '陳雅婷', '李俊宏', '林美玲', '張家豪',
+    '黃詩涵', '吳宗憲', '劉筱雯', '許建志', '鄭雅琪',
+  ],
+  '085',
+)
 
 const assessments = [
   {
@@ -222,7 +236,17 @@ export function createSeedData() {
         password: 'teacher123',
         displayName: '王老師',
         role: ROLES.TEACHER,
-        classIds: ['class_g82', 'class_g85'],
+        classIds: ['class_g85'],
+        subjects: [],
+        studentId: null,
+      },
+      {
+        id: 'user_teacher2',
+        username: 'teacher2',
+        password: 'teacher123',
+        displayName: '李老師',
+        role: ROLES.TEACHER,
+        classIds: ['class_g82'],
         subjects: [],
         studentId: null,
       },
@@ -248,23 +272,23 @@ export function createSeedData() {
       },
       {
         id: 'user_s01',
-        username: 's01',
-        password: 'student123',
+        username: '08501',
+        password: '08501',
         displayName: '王小明',
         role: ROLES.STUDENT,
         classIds: ['class_g85'],
         subjects: [],
-        studentId: 'class_g85_stu_01',
+        studentId: 'class_g85_stu_08501',
       },
       {
         id: 'user_s02',
-        username: 's02',
-        password: 'student123',
+        username: '08502',
+        password: '08502',
         displayName: '陳雅婷',
         role: ROLES.STUDENT,
         classIds: ['class_g85'],
         subjects: [],
-        studentId: 'class_g85_stu_02',
+        studentId: 'class_g85_stu_08502',
       },
     ],
     onlineUsers: {},

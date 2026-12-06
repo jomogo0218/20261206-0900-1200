@@ -21,9 +21,12 @@ export default function GradeTableView() {
   const isTeacher = user?.role === 'admin' || user?.role === 'teacher'
   const isTA = user?.role === 'ta'
   const subjectsFilter = isTA ? user.subjects || [] : null
+  const classAllowed = ds.canAccessClass(user, currentClassId)
 
-  const students = ds.getStudents(currentClassId, data)
-  const assessments = ds.getAssessments(currentClassId, { subjects: subjectsFilter || undefined }, data)
+  const students = classAllowed ? ds.getStudents(currentClassId, data) : []
+  const assessments = classAllowed
+    ? ds.getAssessments(currentClassId, { subjects: subjectsFilter || undefined }, data)
+    : []
 
   const [filter, setFilter] = useState(FILTERS.ALL)
   const [showAdd, setShowAdd] = useState(false)
@@ -172,11 +175,11 @@ export default function GradeTableView() {
   }
 
   if (!cls) {
-    return <div className="p-8 text-slate-500">找不到班級</div>
+    return <div className="p-8 text-stone-500">找不到班級</div>
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-12">
+    <div className="page-shell pb-12">
       <div className="mx-auto max-w-[1400px] px-3 pt-16 sm:px-5 sm:pt-20">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -184,27 +187,28 @@ export default function GradeTableView() {
               <button
                 type="button"
                 onClick={() => setView('dashboard')}
-                className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 transition-all duration-200 hover:text-slate-800"
+                className="mb-2 inline-flex items-center gap-1 text-sm text-stone-500 transition-all duration-200 hover:text-stone-800"
               >
                 <ArrowLeft className="h-4 w-4" />
                 返回主選單
               </button>
             )}
-            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">成績與作業總表</h1>
-            <p className="mt-1 text-sm text-slate-500">
+            <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">成績與作業總表</h1>
+            <p className="mt-1 text-sm text-stone-500">
               {isTA ? (
                 <>
-                  目前權限：{cls.name}・{roleLabel}（僅顯示與管理
-                  {(user.subjects || []).join('、')}科成績）
+                  目前權限：{cls.name}・{roleLabel}（
+                  {(user.subjects || []).join('、')}
+                  ：可新增考試並登入成績）
                 </>
               ) : (
                 <>
                   {cls.name}・共{' '}
-                  <span className="tabular-nums font-semibold text-slate-700">
+                  <span className="tabular-nums font-semibold text-stone-700">
                     {assessments.length}
                   </span>{' '}
                   項・整體回報率{' '}
-                  <span className="tabular-nums font-semibold text-emerald-600">
+                  <span className="tabular-nums font-semibold text-teal-700">
                     {overallRate}%
                   </span>
                 </>
@@ -216,14 +220,14 @@ export default function GradeTableView() {
               <button
                 type="button"
                 onClick={() => setView('changePassword')}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition-all duration-200 hover:bg-slate-50"
+                className="rounded-xl border border-stone-200 bg-[#FFFEFB] px-3 py-2 text-sm text-stone-600 transition-all duration-200 hover:bg-[#F7F4EE]"
               >
                 修改密碼
               </button>
               <button
                 type="button"
                 onClick={logout}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition-all duration-200 hover:bg-rose-50 hover:text-rose-700"
+                className="rounded-xl border border-stone-200 bg-[#FFFEFB] px-3 py-2 text-sm text-stone-600 transition-all duration-200 hover:bg-rose-50 hover:text-rose-700"
               >
                 登出
               </button>
@@ -231,20 +235,20 @@ export default function GradeTableView() {
           )}
         </div>
 
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
-          {isTeacher && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200/80 bg-[#FFFEFB] p-3 shadow-sm">
+          {(isTeacher || (isTA && (user.subjects || []).length > 0)) && (
             <button
               type="button"
               onClick={() => setShowAdd(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition-all duration-200 hover:from-blue-500 hover:to-indigo-500"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 px-3 py-2 text-sm font-semibold text-white shadow-md shadow-teal-700/20 transition-all duration-200 hover:from-teal-500 hover:to-teal-600"
             >
               <Plus className="h-4 w-4" />
               新增考試／作業
             </button>
           )}
 
-          <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <Filter className="ml-2 h-3.5 w-3.5 text-slate-400" />
+          <div className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-[#F7F4EE] p-1">
+            <Filter className="ml-2 h-3.5 w-3.5 text-stone-400" />
             {[
               { id: FILTERS.ALL, label: '全部顯示' },
               { id: FILTERS.UNREPORTED, label: '僅看未回報' },
@@ -256,8 +260,8 @@ export default function GradeTableView() {
                 onClick={() => setFilter(f.id)}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-200 sm:text-sm ${
                   filter === f.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-[#FFFEFB] text-stone-900 shadow-sm'
+                    : 'text-stone-500 hover:text-stone-800'
                 }`}
               >
                 {f.label}
@@ -268,7 +272,7 @@ export default function GradeTableView() {
           <button
             type="button"
             onClick={() => listMissing(null)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FFFEFB] px-3 py-2 text-sm font-medium text-stone-700 transition-all duration-200 hover:bg-[#F7F4EE]"
           >
             <ClipboardCopy className="h-4 w-4" />
             列出未回報名單
@@ -278,7 +282,7 @@ export default function GradeTableView() {
             <button
               type="button"
               onClick={() => exportReport('xlsx')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 transition-all duration-200 hover:bg-amber-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-800 transition-all duration-200 hover:bg-teal-100"
             >
               <Download className="h-4 w-4" />
               匯出 .xlsx
@@ -286,7 +290,7 @@ export default function GradeTableView() {
             <button
               type="button"
               onClick={() => exportReport('csv')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FFFEFB] px-3 py-2 text-sm font-medium text-stone-700 transition-all duration-200 hover:bg-[#F7F4EE]"
             >
               <Download className="h-4 w-4" />
               匯出 .csv
@@ -298,23 +302,23 @@ export default function GradeTableView() {
           <table className="grade-table min-w-full border-collapse text-sm">
             <thead>
               <tr>
-                <th className="sticky-left border-b border-r border-slate-200 px-2 py-3 text-center font-semibold text-slate-600">
+                <th className="sticky-left border-b border-r border-stone-200 px-2 py-3 text-center font-semibold text-stone-600">
                   座號
                 </th>
-                <th className="sticky-left-2 border-b border-r border-slate-200 px-3 py-3 text-left font-semibold text-slate-600">
+                <th className="sticky-left-2 border-b border-r border-stone-200 px-3 py-3 text-left font-semibold text-stone-600">
                   姓名
                 </th>
                 {assessments.map((asm) => (
                   <th
                     key={asm.id}
-                    className="min-w-[120px] border-b border-slate-200 px-2 py-3 text-center font-semibold text-slate-700"
+                    className="min-w-[120px] border-b border-stone-200 px-2 py-3 text-center font-semibold text-stone-700"
                   >
                     <div className="flex flex-col items-center gap-1">
-                      <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                      <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-500">
                         {asm.subject}
                       </span>
                       <span className="max-w-[110px] leading-tight">{asm.name}</span>
-                      <span className="tabular-nums text-[10px] font-normal text-slate-400">
+                      <span className="tabular-nums text-[10px] font-normal text-stone-400">
                         {formatDate(asm.date)}・滿分 {asm.maxScore}
                       </span>
                       <div className="mt-1 flex flex-wrap justify-center gap-1">
@@ -322,7 +326,7 @@ export default function GradeTableView() {
                           type="button"
                           title="未回報名單"
                           onClick={() => listMissing(asm.id)}
-                          className="rounded-md bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50"
+                          className="rounded-md bg-[#FFFEFB] px-1.5 py-0.5 text-[10px] text-stone-500 ring-1 ring-stone-200 hover:bg-[#F7F4EE]"
                         >
                           催繳
                         </button>
@@ -335,10 +339,10 @@ export default function GradeTableView() {
                                 ds.setAssessmentLocked(asm.id, !asm.locked, user)
                                 showToast(asm.locked ? '已解除鎖定' : '已鎖定成績', 'success')
                               }}
-                              className="rounded-md bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50"
+                              className="rounded-md bg-[#FFFEFB] px-1.5 py-0.5 text-[10px] text-stone-500 ring-1 ring-stone-200 hover:bg-[#F7F4EE]"
                             >
                               {asm.locked ? (
-                                <Lock className="inline h-3 w-3 text-amber-600" />
+                                <Lock className="inline h-3 w-3 text-teal-700" />
                               ) : (
                                 <LockOpen className="inline h-3 w-3" />
                               )}
@@ -352,7 +356,7 @@ export default function GradeTableView() {
                                   showToast('已刪除項目', 'success')
                                 }
                               }}
-                              className="rounded-md bg-white px-1.5 py-0.5 text-[10px] text-rose-500 ring-1 ring-slate-200 hover:bg-rose-50"
+                              className="rounded-md bg-[#FFFEFB] px-1.5 py-0.5 text-[10px] text-rose-500 ring-1 ring-stone-200 hover:bg-rose-50"
                             >
                               <Trash2 className="inline h-3 w-3" />
                             </button>
@@ -362,21 +366,21 @@ export default function GradeTableView() {
                     </div>
                   </th>
                 ))}
-                <th className="min-w-[88px] border-b border-slate-200 px-2 py-3 text-center font-semibold text-slate-600">
+                <th className="min-w-[88px] border-b border-stone-200 px-2 py-3 text-center font-semibold text-stone-600">
                   個人平均
                 </th>
-                <th className="min-w-[96px] border-b border-slate-200 px-2 py-3 text-center font-semibold text-slate-600">
+                <th className="min-w-[96px] border-b border-stone-200 px-2 py-3 text-center font-semibold text-stone-600">
                   回報完成度
                 </th>
               </tr>
             </thead>
             <tbody>
               {visibleRows.map(({ stu, scores, avg, completion }) => (
-                <tr key={stu.id} className="hover:bg-slate-50/80">
-                  <td className="sticky-left border-b border-r border-slate-100 px-2 py-2 text-center tabular-nums font-medium text-slate-700">
+                <tr key={stu.id} className="hover:bg-[#F7F4EE]/80">
+                  <td className="sticky-left border-b border-r border-stone-100 px-2 py-2 text-center tabular-nums font-medium text-stone-700">
                     {stu.seatNo}
                   </td>
-                  <td className="sticky-left-2 border-b border-r border-slate-100 px-3 py-2 font-medium text-slate-800">
+                  <td className="sticky-left-2 border-b border-r border-stone-100 px-3 py-2 font-medium text-stone-800">
                     {stu.name}
                   </td>
                   {scores.map(({ asm, grade }) => {
@@ -391,7 +395,7 @@ export default function GradeTableView() {
                     return (
                       <td
                         key={asm.id}
-                        className="border-b border-slate-100 px-1.5 py-1.5 text-center"
+                        className="border-b border-stone-100 px-1.5 py-1.5 text-center"
                         title={tip}
                         onClick={() => {
                           if (!isEditing) startEdit(asm.id, stu.id, grade?.score)
@@ -407,33 +411,33 @@ export default function GradeTableView() {
                               if (e.key === 'Enter') commitEdit()
                               if (e.key === 'Escape') setEditing(null)
                             }}
-                            className="w-16 rounded-lg border border-blue-400 px-2 py-1 text-center tabular-nums outline-none ring-4 ring-blue-500/15"
+                            className="w-16 rounded-lg border border-teal-400 px-2 py-1 text-center tabular-nums outline-none ring-4 ring-teal-500/15"
                           />
                         ) : hasScore ? (
                           <span
                             className={`inline-flex min-w-[3rem] cursor-pointer justify-center rounded-lg px-2 py-1 tabular-nums font-semibold transition-all duration-200 ${
                               failing
                                 ? 'bg-rose-50 text-rose-600'
-                                : 'text-slate-800 hover:bg-blue-50'
+                                : 'text-stone-800 hover:bg-teal-50'
                             }`}
                           >
                             {grade.score}
                           </span>
                         ) : (
-                          <span className="inline-flex cursor-pointer rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-400 transition-all duration-200 hover:bg-slate-200/80">
+                          <span className="inline-flex cursor-pointer rounded-lg bg-stone-100 px-2 py-1 text-xs font-medium text-stone-400 transition-all duration-200 hover:bg-stone-200/80">
                             待回報
                           </span>
                         )}
                       </td>
                     )
                   })}
-                  <td className="border-b border-slate-100 px-2 py-2 text-center tabular-nums font-semibold text-slate-700">
+                  <td className="border-b border-stone-100 px-2 py-2 text-center tabular-nums font-semibold text-stone-700">
                     {avg ?? '—'}
                   </td>
-                  <td className="border-b border-slate-100 px-2 py-2 text-center">
+                  <td className="border-b border-stone-100 px-2 py-2 text-center">
                     <span
                       className={`tabular-nums text-sm font-semibold ${
-                        completion === 100 ? 'text-emerald-600' : 'text-slate-600'
+                        completion === 100 ? 'text-teal-700' : 'text-stone-600'
                       }`}
                     >
                       {completion}%
@@ -445,7 +449,7 @@ export default function GradeTableView() {
                 <tr>
                   <td
                     colSpan={assessments.length + 4}
-                    className="px-4 py-10 text-center text-slate-400"
+                    className="px-4 py-10 text-center text-stone-400"
                   >
                     目前沒有符合篩選條件的學生
                   </td>
@@ -463,6 +467,7 @@ export default function GradeTableView() {
         user={user}
         ds={ds}
         showToast={showToast}
+        allowedSubjects={isTA ? user.subjects || [] : SUBJECTS}
       />
 
       <Modal
@@ -470,7 +475,7 @@ export default function GradeTableView() {
         title={missingModal?.title || '未回報名單'}
         onClose={() => setMissingModal(null)}
       >
-        <pre className="mb-4 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+        <pre className="mb-4 max-h-64 overflow-auto whitespace-pre-wrap rounded-xl bg-[#F7F4EE] p-3 text-sm text-stone-700">
           {missingModal?.text}
         </pre>
         <button
@@ -479,7 +484,7 @@ export default function GradeTableView() {
             await copyText(missingModal?.text || '')
             showToast('已複製到剪貼簿', 'success')
           }}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 px-4 py-2.5 text-sm font-semibold text-white"
         >
           <ClipboardCopy className="h-4 w-4" />
           一鍵複製名單
@@ -489,10 +494,13 @@ export default function GradeTableView() {
   )
 }
 
-function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
+function AddAssessmentModal({ open, onClose, classId, user, ds, showToast, allowedSubjects }) {
+  const subjectOptions =
+    allowedSubjects?.length > 0 ? allowedSubjects : SUBJECTS
+  const defaultSubject = subjectOptions[0] || '國文'
   const [form, setForm] = useState({
     name: '',
-    subject: '國文',
+    subject: defaultSubject,
     date: new Date().toISOString().slice(0, 10),
     maxScore: 100,
     passScore: 60,
@@ -504,6 +512,10 @@ function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
     e.preventDefault()
     if (!form.name.trim()) {
       showToast('請填寫名稱', 'error')
+      return
+    }
+    if (!subjectOptions.includes(form.subject)) {
+      showToast('只能新增自己負責科目的考試', 'error')
       return
     }
     const result = ds.upsertAssessment(
@@ -527,7 +539,7 @@ function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
     onClose()
     setForm({
       name: '',
-      subject: '國文',
+      subject: defaultSubject,
       date: new Date().toISOString().slice(0, 10),
       maxScore: 100,
       passScore: 60,
@@ -549,11 +561,11 @@ function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
         </Field>
         <Field label="所屬科目">
           <select
-            value={form.subject}
+            value={subjectOptions.includes(form.subject) ? form.subject : defaultSubject}
             onChange={(e) => setForm({ ...form, subject: e.target.value })}
             className="field-input"
           >
-            {SUBJECTS.map((s) => (
+            {subjectOptions.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -596,18 +608,18 @@ function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
             />
           </Field>
         </div>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700">
+        <label className="flex items-center gap-2 rounded-xl border border-stone-200 px-3 py-2.5 text-sm text-stone-700">
           <input
             type="checkbox"
             checked={form.allowSelfReport}
             onChange={(e) => setForm({ ...form, allowSelfReport: e.target.checked })}
-            className="h-4 w-4 rounded border-slate-300 text-blue-600"
+            className="h-4 w-4 rounded border-stone-300 text-teal-700"
           />
           開放學生回家自行回報
         </label>
         <button
           type="submit"
-          className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md"
+          className="w-full rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-md"
         >
           建立項目
         </button>
@@ -616,13 +628,14 @@ function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
         .field-input {
           width: 100%;
           border-radius: 0.75rem;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #e7e0d4;
+          background: #fffefb;
           padding: 0.625rem 0.875rem;
           outline: none;
         }
         .field-input:focus {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 4px rgb(59 130 246 / 0.15);
+          border-color: #14b8a6;
+          box-shadow: 0 0 0 4px rgb(20 184 166 / 0.16);
         }
       `}</style>
     </Modal>
@@ -632,7 +645,7 @@ function AddAssessmentModal({ open, onClose, classId, user, ds, showToast }) {
 function Field({ label, children }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1.5 block font-medium text-slate-700">{label}</span>
+      <span className="mb-1.5 block font-medium text-stone-700">{label}</span>
       {children}
     </label>
   )

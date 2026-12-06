@@ -38,6 +38,10 @@ export function AppProvider({ children }) {
   }, [])
 
   useEffect(() => {
+    return ds.startSheetsSync()
+  }, [])
+
+  useEffect(() => {
     if (!user) return undefined
     ds.touchPresence(user.id)
     const timer = setInterval(() => ds.touchPresence(user.id), 15000)
@@ -78,9 +82,14 @@ export function AppProvider({ children }) {
   }, [])
 
   const selectClass = useCallback((classId) => {
+    const current = ds.getCurrentUser()
+    if (!ds.canAccessClass(current, classId)) {
+      showToast('僅能進入所屬班級', 'error')
+      return
+    }
     setCurrentClassId(classId)
     setView('dashboard')
-  }, [])
+  }, [showToast])
 
   const refresh = useCallback(() => {
     setData(ds.ensureData())

@@ -17,19 +17,19 @@ export default function Modal({ open, title, onClose, children, wide = false }) 
     <div className="fixed inset-0 z-[80] flex items-end justify-center p-3 sm:items-center sm:p-6">
       <button
         type="button"
-        className="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-teal-950/45 backdrop-blur-[2px]"
         aria-label="關閉"
         onClick={onClose}
       />
       <div
-        className={`animate-modal-in relative w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[90vh] overflow-auto rounded-2xl border border-slate-200/80 bg-white shadow-2xl`}
+        className={`animate-modal-in relative w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} max-h-[90vh] overflow-auto rounded-2xl border border-stone-200/80 bg-[#FFFEFB] shadow-2xl`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur">
-          <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-[#FFFEFB]/95 px-5 py-4 backdrop-blur">
+          <h3 className="text-lg font-semibold text-stone-900">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-500 transition-all duration-200 hover:bg-slate-100 hover:text-slate-800"
+            className="rounded-xl p-2 text-stone-500 transition-all duration-200 hover:bg-stone-100 hover:text-stone-800"
           >
             <X className="h-5 w-5" />
           </button>

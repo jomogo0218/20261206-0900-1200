@@ -6,10 +6,10 @@ export default function Toast({ toast }) {
     toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? AlertTriangle : Info
   const colors =
     toast.type === 'success'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+      ? 'border-teal-200 bg-teal-50 text-teal-900'
       : toast.type === 'error'
         ? 'border-rose-200 bg-rose-50 text-rose-800'
-        : 'border-slate-200 bg-white text-slate-800'
+        : 'border-stone-200 bg-[#FFFEFB] text-stone-800'
 
   return (
     <div className="fixed bottom-5 left-1/2 z-[90] w-[min(92vw,380px)] -translate-x-1/2 animate-fade-in-up">

@@ -31,22 +31,22 @@ export default function ChangePasswordView() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-12">
+    <div className="page-shell pb-12">
       <div className="mx-auto max-w-md px-4 pt-16 sm:pt-20">
         <button
           type="button"
           onClick={back}
-          className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"
+          className="mb-3 inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-800"
         >
           <ArrowLeft className="h-4 w-4" />
           返回
         </button>
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-bold text-slate-900">修改我的密碼</h1>
-          <p className="mt-1 text-sm text-slate-500">請輸入目前密碼與新密碼</p>
+        <div className="rounded-2xl border border-stone-200/80 bg-[#FFFEFB] p-6 shadow-sm">
+          <h1 className="text-xl font-bold text-stone-900">修改我的密碼</h1>
+          <p className="mt-1 text-sm text-stone-500">請輸入目前密碼與新密碼</p>
           <form onSubmit={onSubmit} className="mt-5 space-y-3">
             <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-700">目前密碼</span>
+              <span className="mb-1.5 block font-medium text-stone-700">目前密碼</span>
               <PasswordInput
                 id="old-password"
                 value={oldPassword}
@@ -54,7 +54,7 @@ export default function ChangePasswordView() {
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-700">新密碼</span>
+              <span className="mb-1.5 block font-medium text-stone-700">新密碼</span>
               <PasswordInput
                 id="new-password"
                 value={newPassword}
@@ -63,7 +63,7 @@ export default function ChangePasswordView() {
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1.5 block font-medium text-slate-700">確認新密碼</span>
+              <span className="mb-1.5 block font-medium text-stone-700">確認新密碼</span>
               <PasswordInput
                 id="confirm-password"
                 value={confirm}
@@ -73,7 +73,7 @@ export default function ChangePasswordView() {
             </label>
             <button
               type="submit"
-              className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-sm font-semibold text-white shadow-md"
+              className="w-full rounded-xl bg-gradient-to-r from-teal-600 to-teal-700 py-3 text-sm font-semibold text-white shadow-md"
             >
               儲存新密碼
             </button>
